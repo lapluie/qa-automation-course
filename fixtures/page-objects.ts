@@ -9,7 +9,13 @@ type PageObjects = {
     cartPage: CartPage;
 };
 
-export const test = base.extend<PageObjects>({
+type TestOptions = {
+    blockResources: void;
+};
+
+type TestFixtures = PageObjects & TestOptions;
+
+export const test = base.extend<TestFixtures>({
     loginPage: async ({ page }, use ) => {
         await use(new LoginPage(page));
     },
@@ -18,6 +24,12 @@ export const test = base.extend<PageObjects>({
     },
     cartPage: async ({ page }, use ) =>{
         await use(new CartPage(page));
+    },
+    blockResources: async ({ page }, use) => {
+        await page.route('**/*.{png,jpg,jpeg,gif,svg,woff,woff2}', (route) => {
+            route.abort();
+        });
+        await use();
     },
 });
 
