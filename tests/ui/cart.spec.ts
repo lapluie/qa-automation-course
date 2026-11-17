@@ -11,19 +11,16 @@ test('добавление товаров в корзину', async ({ page, pro
   await productsPage.addProductToCart('sauce-labs-bike-light');
 
   // Проверяем счетчик
-  const cartCount = await cartPage.getCartCount();
-  expect(cartCount).toBe(2);
+  await expect(cartPage).toHaveCartCount(2);
 
   // Открываем корзину
   await cartPage.openCart();
 
   // Проверяем первый товар
-  await cartPage.expectProductInCart('Sauce Labs Backpack');
-  const backpackPrice = await cartPage.getProductPrice('Sauce Labs Backpack');
-  expect(backpackPrice).toBe('$29.99');
+  await expect(cartPage).toHaveProductInCart('Sauce Labs Backpack');
+  await expect(cartPage).toHaveProductPrice('Sauce Labs Backpack', '$29.99');
 
   // Проверяем второй товар
-  await cartPage.expectProductInCart('Sauce Labs Bike Light');
-  const bikeLightPrice = await cartPage.getProductPrice('Sauce Labs Bike Light');
-  expect(bikeLightPrice).toBe('$9.99');
+  await expect(cartPage).toHaveProductInCart('Sauce Labs Bike Light');
+  await expect(cartPage).toHaveProductPrice('Sauce Labs Bike Light', '$9.99');
 });

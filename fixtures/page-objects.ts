@@ -33,4 +33,4 @@ export const test = base.extend<TestFixtures>({
     },
 });
 
-export { expect } from '@playwright/test';
+export { expect } from './expectations';
