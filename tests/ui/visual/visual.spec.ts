@@ -1,4 +1,4 @@
-import { test, expect } from "../../../../../fixtures/page-objects";
+import { test, expect } from "../../../fixtures/page-objects";
 
 test.describe('Visual regression', () => {
     test('страница логина выглядит корректно @visual', async ({ page, loginPage }) => {

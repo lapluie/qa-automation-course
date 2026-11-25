@@ -1,9 +1,9 @@
 import { test, expect, request } from '@playwright/test';
 import { getJson, BASE_URL, findById } from '../../utils/api-helpers';
-import type { User, Post, Newuser } from '../../types/api-types';
+import type { User, Post, NewUser, UserUpdate, CreatedUser } from '../../types/api-types';
 import { createData } from '../../utils/data-factory';
 
-const defaultUser: Newuser = {
+const defaultUser: NewUser = {
   name: 'Test User',
   username: 'testuser',
   email: 'test@example.com',
@@ -60,26 +60,36 @@ test('запрос несуществующего пользователя во�
 //   expect(created.id).toBeTruthy();
 // });
 
-test('создание пользователя с кастомным именем', async ( {request} ) => {
+test('создание пользователя с кастомным именем (POST)', async ( {request} ) => {
   const newUser = createData(defaultUser, { name: 'Roman' });
 
   const response = await request.post(`${BASE_URL}/users`, { data: newUser });
   expect(response.status()).toBe(201);
 
-  const created = (await response.json()) as Newuser & { id: number };
+  const created = (await response.json()) as CreatedUser;
   expect(created.name).toBe('Roman');
   expect(findById)
 });
 
-test('создание пользователя с кастомным email', async ( {request} ) => {
+test('создание пользователя с кастомным email (POST)', async ( {request} ) => {
   const newUser = createData(defaultUser, { email: 'roman@test.dev' });
 
   const response = await request.post(`${BASE_URL}/users`, { data: newUser });
   expect(response.status()).toBe(201);
 
-  const created = (await response.json()) as Newuser & { email: string };
+  const created = (await response.json()) as CreatedUser;
   expect(created.email).toBe('roman@test.dev');
 });
+
+test('частичное обновление пользователя (PATCH)', async ({ request }) => {
+  const update: UserUpdate = { email: 'roman@test.dev'};
+
+  const response = await request.patch(`${BASE_URL}/users/1`, { data: update });
+
+  const updated = (await response.json()) as User;
+  expect(updated.email).toBe('roman@test.dev');
+  expect(updated.name).toBeTruthy();
+})
 
 test('получение постов пользователя', async ({ request }) => {
   const posts = await getJson<Post[]>(request, `${BASE_URL}/users/1/posts`)

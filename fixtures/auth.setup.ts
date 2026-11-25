@@ -1,5 +1,6 @@
 import { test as setup, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
+import { CREDENTIALS } from './credentials';
 
 const authDir = 'playwright/.auth';
 const authFile = `${authDir}/user.json`;
@@ -12,7 +13,7 @@ setup('authenticate as standard user', async ({ page }) =>{
     const loginPage = new LoginPage(page);
 
     await loginPage.goto();
-    await loginPage.login('standard_user', 'secret_sauce');
+    await loginPage.login(CREDENTIALS.standard.username, CREDENTIALS.standard.password);
     await loginPage.expectSuccessfulLogin();
 
     await page.waitForTimeout(1000);
@@ -28,7 +29,7 @@ setup('authenticate as problem user', async ({ page }) => {
     const loginPage = new LoginPage(page);
 
     await loginPage.goto();
-    await loginPage.login('problem_user', 'secret_sauce');
+    await loginPage.login(CREDENTIALS.problem.username, CREDENTIALS.problem.password);
     await loginPage.expectSuccessfulLogin();
 
     await page.waitForTimeout(1000);
@@ -44,7 +45,7 @@ setup('authenticate as locked out user', async ({ page }) => {
     const loginPage = new LoginPage(page);
 
     await loginPage.goto();
-    await loginPage.login('locked_out_user', 'secret_sauce');
+    await loginPage.login(CREDENTIALS.locked.username, CREDENTIALS.locked.password);
     await loginPage.expectErrorVisible();
 
     // Для locked_out_user сессии нет, но ждём немного на всякий случай

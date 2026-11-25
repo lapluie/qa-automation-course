@@ -1,3 +1,5 @@
+import { BASE_URL } from "../utils/api-helpers";
+
 /** Пользователь JSONPlaceholder */
 export interface User {
     id: number;
@@ -17,8 +19,28 @@ export interface Post {
 }
 
 /** Тело запроса на создание пользователя (без id — его присваивает сервер) */
-export interface Newuser {
-    name: string;
+// export interface NewUser {
+//     name: string;
+//     username: string;
+//     email: string;
+// }
+
+export type NewUser = Pick<User, 'name'| 'username' | 'email'>
+
+export type CreatedUser = NewUser & { id: number };
+
+export type UserUpdate = Partial<NewUser>;
+
+export type CompleteUser = Required<UserUpdate>;
+
+export type UserRole = 'standard' | 'problem' | 'locked';
+
+export type Credentials = {
     username: string;
-    email: string;
-}
+    password: string;
+};
+
+export type Config = Readonly<{
+    baseUrl: string;
+    timeout: number;
+}>;
