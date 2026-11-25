@@ -1,15 +1,19 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, request } from '@playwright/test';
+import { getJson, BASE_URL, findById } from '../../utils/api-helpers';
+import type { User, Post, Newuser } from '../../types/api-types';
+import { createData } from '../../utils/data-factory';
 
-const BASE_URL = 'https://jsonplaceholder.typicode.com';
+const defaultUser: Newuser = {
+  name: 'Test User',
+  username: 'testuser',
+  email: 'test@example.com',
+}
 
 test('получение списка пользователей', async ({ request }) => {
-  const response = await request.get(`${BASE_URL}/users`);
-  
-  expect(response.status()).toBe(200);
-  
-  const users = await response.json();
-  expect(Array.isArray(users)).toBe(true);
+  const users = await getJson<User[]>(request, `${BASE_URL}/users`);  
+
   expect(users).toHaveLength(10);
+  expect(users[0].email).toContain('@');
 });
 
 test('получение конкретного пользователя', async ({ request }) => {
@@ -23,40 +27,67 @@ test('получение конкретного пользователя', async
   expect(user.email).toBeTruthy();
 });
 
+test('поиск пользователя в списке по id', async ({ request }) => {
+  const users = await getJson<User[]>(request, `${BASE_URL}/users`);
+
+  const user = findById(users, 1);
+
+  expect(user).toBeDefined();
+  expect(user!.name).toBe('Leanne Graham');
+});
+
 test('запрос несуществующего пользователя возвращает 404', async ({ request }) => {
   const response = await request.get(`${BASE_URL}/users/99999`);
   
   expect(response.status()).toBe(404);
 });
 
-test('создание нового пользователя (POST)', async ({ request }) => {
-  const newUser = {
-    name: 'Test User',
-    username: 'testuser',
-    email: 'test@example.com'
-  };
+// test('создание нового пользователя (POST)', async ({ request }) => {
+//   const newUser = {
+//     name: 'Test User',
+//     username: 'testuser',
+//     email: 'test@example.com'
+//   };
 
-  const response = await request.post(`${BASE_URL}/users`, {
-    data: newUser
-  });
+//   const response = await request.post(`${BASE_URL}/users`, {
+//     data: newUser
+//   });
 
-  expect(response.status()).toBe(201);
+//   expect(response.status()).toBe(201);
   
-  const created = await response.json();
-  expect(created.name).toBe('Test User');
-  expect(created.id).toBeTruthy();
+//   const created = await response.json();
+//   expect(created.name).toBe('Test User');
+//   expect(created.id).toBeTruthy();
+// });
+
+test('создание пользователя с кастомным именем', async ( {request} ) => {
+  const newUser = createData(defaultUser, { name: 'Roman' });
+
+  const response = await request.post(`${BASE_URL}/users`, { data: newUser });
+  expect(response.status()).toBe(201);
+
+  const created = (await response.json()) as Newuser & { id: number };
+  expect(created.name).toBe('Roman');
+  expect(findById)
+});
+
+test('создание пользователя с кастомным email', async ( {request} ) => {
+  const newUser = createData(defaultUser, { email: 'roman@test.dev' });
+
+  const response = await request.post(`${BASE_URL}/users`, { data: newUser });
+  expect(response.status()).toBe(201);
+
+  const created = (await response.json()) as Newuser & { email: string };
+  expect(created.email).toBe('roman@test.dev');
 });
 
 test('получение постов пользователя', async ({ request }) => {
-  const response = await request.get(`${BASE_URL}/users/1/posts`);
+  const posts = await getJson<Post[]>(request, `${BASE_URL}/users/1/posts`)
   
-  expect(response.status()).toBe(200);
-  
-  const posts = await response.json();
-  expect(Array.isArray(posts)).toBe(true);
+  expect(posts.length).toBeGreaterThan(0);
   
   // Все посты должны принадлежать пользователю с id=1
   for (const post of posts) {
-    expect(post.userId).toBe(1);
+    expect(post.userId, `Пост #${post.id} должен принадлежать user 1`).toBe(1);
   }
 });
