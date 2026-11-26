@@ -3,22 +3,28 @@ import { expect, type APIRequestContext } from "@playwright/test";
 export const BASE_URL = 'https://jsonplaceholder.typicode.com';
 
 /**
- * Generic GET-хелпер: получает JSON и типизирует его как T.
- * Использование: getJson<User[]>(request, url)
+ * Типизированный GET с RUNTIME-валидацией через type guard.
  */
 export async function getJson<T>(
     request: APIRequestContext,
-    url: string
+    url: string,
+    guard: (data: unknown) => data is T
 ): Promise<T> {
     const response = await request.get(url);
     expect(response.status()).toBe(200);
-    return (await response.json()) as T;
+
+    const data: unknown = await response.json();
+    
+    if (!guard(data)) {
+        throw new Error(
+            `Ответ от ${url} не соответствует ожидаемой структуре:\n` +
+            JSON.stringify(data, null, 2)
+        );
+    }
+
+    return data;
 }
 
-/**
- * Находит элемент по id в массиве любых объектов с полем id.
- * T extends { id: number } — constraint: T обязан иметь id: number
- */
 export function findById<T extends { id: number }>(
     items: T[],
     id: number

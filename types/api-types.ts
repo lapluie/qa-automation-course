@@ -19,11 +19,6 @@ export interface Post {
 }
 
 /** Тело запроса на создание пользователя (без id — его присваивает сервер) */
-// export interface NewUser {
-//     name: string;
-//     username: string;
-//     email: string;
-// }
 
 export type NewUser = Pick<User, 'name'| 'username' | 'email'>
 
@@ -39,8 +34,3 @@ export type Credentials = {
     username: string;
     password: string;
 };
-
-export type Config = Readonly<{
-    baseUrl: string;
-    timeout: number;
-}>;

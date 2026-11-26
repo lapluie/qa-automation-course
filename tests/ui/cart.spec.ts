@@ -1,7 +1,10 @@
 import { test, expect } from '../../fixtures/page-objects';
 import { ensureAuthenticated } from '../../fixtures/auth-helpers';
 
-test('добавление товаров в корзину', async ({ page, productsPage, cartPage, blockResources }) => {
+test('добавление товаров в корзину', async ({ page, productsPage, cartPage }) => {
+  const auth = await ensureAuthenticated(page);
+
+  test.info().annotations.push({ type: 'auth-method', description: auth.method });
 
   await ensureAuthenticated(page, 'standard_user', 'secret_sauce');
 
